@@ -7,19 +7,11 @@ from django.core.exceptions import ValidationError
 class Appointment(models.Model):
     reason = models.TextField()
     prescription = models.FileField(blank=True, upload_to='prescriptions/')
-    class Status(models.TextField):
+    class Status(models.TextChoices):
         PENDING = "PENDING",  "En attente"
         CONFIRMED = "CONFIRMED",  "Confirmé"
         CANCELLED = "CANCELLED",  "Annulé"
-    status = models.CharField(
-        max_length=10,
-        choices=[
-            ("PENDING", "En attente"),
-            ("CONFIRMED", "Confirmé"),
-            ("CANCELLED", "Annulé")
-        ],
-        default="PENDING"
-    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     duration_minutes = models.PositiveIntegerField(default=30)
     created_at= models.DateTimeField(auto_now_add=True)
     updated_at= models.DateTimeField(auto_now_add=True)
@@ -29,13 +21,14 @@ class Appointment(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="appointments")
     
     def clean(self):
-        modified_date=self._state.adding or {
-            Appointment.objects.filter(
-                pk=self.pk,appointment_date=self.appointment_date
-            ).exists()
-        }
-        if modified_date and self.appointment_date <= timezone.now():
-            raise ValidationError("la date du rdv doit être supérieur à la date d'aujourd'hui")
+        super().clean()
+        if self.appointment_date is None:
+            return
+        date_modifiee = self._state.adding or not Appointment.objects.filter(
+            pk=self.pk, appointment_date=self.appointment_date
+        ).exists()
+        if date_modifiee and self.appointment_date <= timezone.now():
+            raise ValidationError({"appointment_date": "La date du rdv doit être postérieure à maintenant."})
         
     class Meta:
         ordering=["-appointment_date"]
@@ -48,4 +41,5 @@ class Appointment(models.Model):
         ]
         
     def __str__(self):
-        return f"Le rdv est pour la raison {self.reason}"
+        date = timezone.localtime(self.appointment_date).strftime("%d/%m/%Y %H:%M")
+        return f"{self.patient.get_full_name()} avec Dr {self.doctor.last_name} le {date}"
