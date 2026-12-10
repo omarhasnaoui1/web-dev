@@ -1,0 +1,12 @@
+{% extends "AccountApp/base.html" %}
+{% block title %}{% if object %}Modifier un rendez-vous{% else %}Prendre un rendez-vous{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if object %}Modifier le rendez-vous{% else %}Prendre un rendez-vous{% endif %}</h1>
+<p>Patient : {{ patient.first_name }} {{ patient.last_name }}</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Enregistrer</button>
+</form>
+<p><a href="{% url 'mes_rdv' patient.id %}">&larr; Retour</a></p>
+{% endblock %}

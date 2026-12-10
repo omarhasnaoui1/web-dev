@@ -1,0 +1,21 @@
+{% extends "AccountApp/base.html" %}
+{% block title %}Rendez-vous{% endblock %}
+{% block content %}
+<h1>Détails du rendez-vous</h1>
+<ul>
+  <li>Date : {{ rdv.appointment_date|date:"d/m/Y H:i" }}</li>
+  <li>Durée : {{ rdv.duration_minutes }} min</li>
+  <li>Statut : {{ rdv.get_status_display }}</li>
+  <li>Médecin : Dr {{ rdv.doctor.first_name }} {{ rdv.doctor.last_name }}</li>
+  <li>Patient : {{ rdv.patient.first_name }} {{ rdv.patient.last_name }}</li>
+  <li>Motif : {{ rdv.reason }}</li>
+  <li>Ordonnance :
+    {% if rdv.prescription %}
+      <a href="{{ rdv.prescription.url }}">Télécharger l'ordonnance</a>
+    {% else %}
+      Aucune ordonnance
+    {% endif %}
+  </li>
+</ul>
+<p><a href="{% url 'mes_rdv' rdv.patient_id %}">&larr; Retour aux rendez-vous du patient</a></p>
+{% endblock %}

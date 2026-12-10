@@ -1,0 +1,23 @@
+{% extends "AccountApp/base.html" %}
+{% block title %}Médecins{% endblock %}
+{% block content %}
+<h1>Médecins</h1>
+<table>
+  <tr><th>Identifiant</th><th>Nom</th><th>Spécialités</th></tr>
+  {% for medecin in medecins %}
+  <tr>
+    <td>{{ medecin.username }}</td>
+    <td><a href="{% url 'detail_medecin' medecin.id %}">Dr {{ medecin.first_name }} {{ medecin.last_name }}</a></td>
+    <td>
+      {% for specialite in medecin.specialites.all %}
+        {{ specialite.name }}{% if not forloop.last %}, {% endif %}
+      {% empty %}
+        <span class="muted">Aucune spécialité</span>
+      {% endfor %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="3">Aucun médecin enregistré.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

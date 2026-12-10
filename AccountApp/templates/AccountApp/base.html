@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Cabinet médical{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+    nav { background: #1f4e79; padding: 12px 24px; }
+    nav a { color: #fff; margin-right: 20px; text-decoration: none; font-weight: 600; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #d5d9de; padding: 8px 10px; text-align: left; }
+    th { background: #e9eef4; }
+    .actions form { display: inline; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    .muted { color: #777; }
+    .filtres a { margin-right: 12px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'liste_medecins' %}">Médecins</a>
+    <a href="{% url 'liste_patients' %}">Patients</a>
+    <a href="{% url 'liste_rdv' %}">Rendez-vous</a>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

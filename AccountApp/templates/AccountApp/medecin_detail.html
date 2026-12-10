@@ -1,0 +1,45 @@
+{% extends "AccountApp/base.html" %}
+{% block title %}Dr {{ medecin.last_name }}{% endblock %}
+{% block content %}
+<h1>Dr {{ medecin.first_name }} {{ medecin.last_name }}</h1>
+<ul>
+  <li>Identifiant : {{ medecin.username }}</li>
+  <li>E-mail : {{ medecin.email|default:"—" }}</li>
+  <li>N° d'inscription à l'ordre : {{ medecin.license_number }}</li>
+  <li>Téléphone : {{ medecin.phone }}</li>
+  <li>Spécialités :
+    {% for specialite in medecin.specialites.all %}
+      {{ specialite.name }}{% if not forloop.last %}, {% endif %}
+    {% empty %}
+      <span class="muted">aucune</span>
+    {% endfor %}
+  </li>
+</ul>
+
+<h2>Rendez-vous</h2>
+<table>
+  <tr><th>Date</th><th>Patient</th><th>Durée</th><th>Statut</th><th></th></tr>
+  {% for rdv in rdvs %}
+  <tr>
+    <td>{{ rdv.appointment_date|date:"d/m/Y H:i" }}</td>
+    <td>{{ rdv.patient.first_name }} {{ rdv.patient.last_name }}</td>
+    <td>{{ rdv.duration_minutes }} min</td>
+    <td>{{ rdv.get_status_display }}</td>
+    <td><a href="{% url 'detail_rdv' rdv.patient_id rdv.id %}">Détails</a></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="5">Aucun rendez-vous.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Patients suivis</h2>
+<ul>
+  {% for patient in patients %}
+  <li>{{ patient.first_name }} {{ patient.last_name }} —
+      <a href="{% url 'mes_rdv' patient.id %}">ses rendez-vous</a></li>
+  {% empty %}
+  <li>Aucun patient.</li>
+  {% endfor %}
+</ul>
+<p><a href="{% url 'liste_medecins' %}">&larr; Retour aux médecins</a></p>
+{% endblock %}

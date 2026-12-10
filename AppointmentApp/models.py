@@ -3,6 +3,7 @@ from AccountApp.models import Doctor
 from AccountApp.models import Patient
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 # Create your models here.
 class Appointment(models.Model):
     reason = models.TextField()
@@ -14,7 +15,7 @@ class Appointment(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     duration_minutes = models.PositiveIntegerField(default=30)
     created_at= models.DateTimeField(auto_now_add=True)
-    updated_at= models.DateTimeField(auto_now_add=True)
+    updated_at= models.DateTimeField(auto_now=True)
     appointment_date = models.DateTimeField()
     doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE)    
     # Patient = models.ForeignKey("AccountApp.Patient", on_delete=models.CASCADE, related_name="appointments")
@@ -43,3 +44,6 @@ class Appointment(models.Model):
     def __str__(self):
         date = timezone.localtime(self.appointment_date).strftime("%d/%m/%Y %H:%M")
         return f"{self.patient.get_full_name()} avec Dr {self.doctor.last_name} le {date}"
+    
+    def get_absolute_url(self):
+        return reverse("rdv_detail", args=[self.pk])
