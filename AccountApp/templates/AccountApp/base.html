@@ -16,6 +16,9 @@
     button:disabled { cursor: not-allowed; }
     .muted { color: #777; }
     .filtres a { margin-right: 12px; }
+    nav .auth { float: right; color: #fff; }
+    nav .auth form { display: inline; margin-left: 10px; }
+    nav .auth a { margin-right: 0; }
   </style>
 </head>
 <body>
@@ -23,6 +26,17 @@
     <a href="{% url 'liste_medecins' %}">Médecins</a>
     <a href="{% url 'liste_patients' %}">Patients</a>
     <a href="{% url 'liste_rdv' %}">Rendez-vous</a>
+    <span class="auth">
+      {% if user.is_authenticated %}
+        Connecté : {{ user.username }}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit">Se déconnecter</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Se connecter</a>
+      {% endif %}
+    </span>
   </nav>
   <main>
     {% block content %}{% endblock %}
